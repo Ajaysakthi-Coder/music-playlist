@@ -53,6 +53,7 @@ class AVLTree:
     
 tree = AVLTree()
 root = None
-for val in [33, 13, 52, 9, 21, 61, 8, 11]:
+lst=list(map(int,input("Enter elements of the AVL tree (Comma seperated (',')):").split(','))
+for val in lst:
    root = tree.insert(root, val)
 print(tree.inorder(root))

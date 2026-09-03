@@ -1,63 +1,67 @@
 class Node:
-    def __init__(self, key):
-        self.key, self.left, self.right = key, None, None
-
-class BinarySearchTree:
-    def __init__(self): self.root = None
-
-    def insert(self, key):
-        self.root = self._insert(self.root, key)
-    def _insert(self, node, key):
-        if not node: return Node(key)
-        if key < node.key: node.left = self._insert(node.left, key)
-        elif key > node.key: node.right = self._insert(node.right, key)
-        return node
-
-    def search(self, key):
-        return self._search(self.root, key)
-    def _search(self, node, key):
-        if not node or node.key == key: return node is not None
-        return self._search(node.left, key) if key < node.key else self._search(node.right, key)
-
-    def delete(self, key):
-        self.root = self._delete(self.root, key)
-    def _delete(self, node, key):
-        if not node: return node
-        if key < node.key: node.left = self._delete(node.left, key)
-        elif key > node.key: node.right = self._delete(node.right, key)
+   def __init__(self, key):
+       self.key = key
+       self.left = None
+       self.right = None
+       self.height = 0
+class AVLTree:
+    def inorder(self,root):
+        result=[]
+        self._in(root,result)
+        return result
+    def _in(self,node,result):
+        if node :
+            self._in(node.left,result)
+            result.append(node.key)
+            self._in(node.right,result)
+    def insert(self, root, key):
+        if not root:
+           return Node(key)
+        elif key < root.key:
+           root.left = self.insert(root.left, key)
         else:
-            if not node.left: return node.right
-            if not node.right: return node.left
-            node.key = self._min_val(node.right)
-            node.right = self._delete(node.right, node.key)
-        return node
-    def _min_val(self, node):
-        while node.left: node = node.left
-        return node.key
+            root.right = self.insert(root.right, key)
+        root.height = 1 + max(self.get_height(root.left),self.get_height(root.right))
+        balance = self.get_balance(root)
+        if balance > 1 and key < root.left.key:
+           return self.right_rotate(root)
+        if balance < -1 and key > root.right.key:
+           return self.left_rotate(root)
+        if balance > 1 and key > root.left.key:
+           root.left = self.left_rotate(root.left)
+           return self.right_rotate(root)
+        if balance < -1 and key < root.right.key:
+           root.right = self.right_rotate(root.right)
+           return self.left_rotate(root)
+        return root
+    def left_rotate(self, z):
+       y, T2 = z.right, z.right.left
+       y.left, z.right = z, T2
+       z.height = 1 + max(self.get_height(z.left), self.get_height(z.right))
+       y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
+       return y
+    def right_rotate(self, z):
+       y, T3 = z.left, z.left.right
+       y.right, z.left = z, T3
+       z.height = 1 + max(self.get_height(z.left), self.get_height(z.right))
+       y.height = 1 + max(self.get_height(y.left), self.get_height(y.right))
+       return y
+    def get_height(self, root):
+       return root.height if root else -1
+    def get_balance(self, root):
+       return self.get_height(root.left) - self.get_height(root.right) if root else 0
+    def search(self, node, key):
+        if not node or node.key == key: return node is not None
+        return self.search(node.left, key) if key < node.key else self.search(node.right, key)
+    
+tree = AVLTree()
+root = None
+lst = list(map(int,input("Enter the Enrollment records(seperate by comma (',')):").split(',')))
+for val in lst:
+   root = tree.insert(root, val)
+print("Traversal of All Enrollment ID:",tree.inorder(root))
+x=int(input("Enter ID to search:"))
+print("The Search for ",x," ID results: ","Found" if tree.search(root,x) else "Not Found") 
+print("Count of Total Enrollmentss:",len(lst))
 
-    def inorder(self):
-        res = []; self._in(self.root, res); return res
-    def _in(self, node, res):
-        if node: self._in(node.left, res); res.append(node.key); self._in(node.right, res)
 
-    def preorder(self):
-        res = []; self._pre(self.root, res); return res
-    def _pre(self, node, res):
-        if node: res.append(node.key); self._pre(node.left, res); self._pre(node.right, res)
-
-    def postorder(self):
-        res = []; self._post(self.root, res); return res
-    def _post(self, node, res):
-        if node: self._post(node.left, res); self._post(node.right, res); res.append(node.key)
-
-bst = BinarySearchTree()
-while True:
-    a= input("Enter entry time (default = end):")
-    if a =='': break
-    bst.insert(float(a))
-print("Inorder:", bst.inorder())
-print("Preorder:",bst.preorder())
-print("Postorder:",bst.postorder())
-print("Search 40:", bst.search(40))
-bst.delete(30)
-print("Inorder after deleting log 30:", bst.inorder())
